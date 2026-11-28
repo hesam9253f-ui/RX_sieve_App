@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RX Sieve | غربال سریع</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* =========================================
+           متغیرهای رنگی و تنظیمات پایه
+           ========================================= */
+        :root {
+            --bg-base: #050505;
+            --bg-surface: #121212;
+            --bg-glass: rgba(25, 25, 30, 0.6);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --accent-purple: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+            
+            --prime-color: #10b981;
+            --prime-bg: rgba(16, 185, 129, 0.15);
+            --prime-border: rgba(16, 185, 129, 0.4);
+            
+            --crossed-color: #ef4444;
+            --crossed-bg: rgba(239, 68, 68, 0.1);
+            
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            
+            --shadow-glow: 0 0 40px rgba(139, 92, 246, 0.2);
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            padding-bottom: 40px;
+        }
+
+        /* =========================================
+           افکت‌های نورانی پس‌زمینه (Ambient Light)
+           ========================================= */
+        .ambient-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; overflow: hidden; pointer-events: none;
+        }
+        .glow-orb {
+            position: absolute; border-radius: 50%; filter: blur(100px);
+            opacity: 0.4; animation: drift 15s infinite alternate ease-in-out;
+        }
+        .glow-orb.one {
+            width: 300px; height: 300px; background: var(--accent-purple);
+            top: -10%; left: -10%;
+        }
+        .glow-orb.two {
+            width: 250px; height: 250px; background: var(--accent-blue);
+            bottom: 20%; right: -20%; animation-delay: -5s;
+        }
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 50px) scale(1.1); }
+        }
+
+        /* =========================================
+           کانتینر اصلی
+           ========================================= */
+        .app-container {
+            max-width: 600px; margin: 0 auto; padding: 20px 16px;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+
+        /* =========================================
+           هدر اپلیکیشن
+           ========================================= */
+        .app-header {
+            text-align: center; padding: 20px 0; animation: fadeDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .app-logo {
+            width: 100px; height: 100px; margin: 0 auto 16px;
+            background: var(--accent-gradient);
+            border-radius: 30px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 50px;
+            box-shadow: var(--shadow-glow);
+            position: relative;
+        }
+        .app-logo::after {
+            content: ''; position: absolute; inset: -2px;
+            background: var(--accent-gradient); border-radius: 32px;
+            z-index: -1; filter: blur(15px); opacity: 0.5;
+        }
+        .app-header h1 {
+            font-size: 36px; font-weight: 900; letter-spacing: -1.5px;
+            background: linear-gradient(180deg, #fff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+        .app-header p { color: var(--text-secondary); font-size: 15px; font-weight: 500; }
+
+        /* =========================================
+           کارت‌های شیشه‌ای (Glassmorphism)
+           ========================================= */
+        .glass-panel {
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            position: relative; overflow: hidden;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+        }
+        .glass-panel::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+
+        /* =========================================
+           فرم ورودی
+           ========================================= */
+        .form-title { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .form-title-icon {
+            width: 36px; height: 36px; border-radius: 12px;
+            background: rgba(139, 92, 246, 0.15); color: var(--accent-purple);
+            display: flex; align-items: center; justify-content: center; font-size: 18px;
+        }
+        .form-title h2 { font-size: 18px; font-weight: 700; }
+        .form-title p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+        .input-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+        .input-field { flex: 1; position: relative; }
+        .input-field label {
+            position: absolute; top: -10px; right: 14px;
+            background: #1a1a1f; color: var(--text-secondary);
+            font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+            transition: 0.3s;
+        }
+        .input-field input {
+            width: 100%; background: rgba(0, 0, 0, 0.3);
+            border: 1.5px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            padding: 16px; color: white; font-size: 20px; font-weight: 800;
+            text-align: center; outline: none; transition: 0.3s;
+        }
+        .input-field input:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        }
+        .input-field input:focus + label { color: var(--accent-purple); }
+        .separator { color: var(--text-muted); font-weight: 700; font-size: 14px; }
+
+        .btn-primary {
+            width: 100%; background: var(--accent-gradient);
+            border: none; border-radius: var(--radius-sm);
+            padding: 16px; font-size: 16px; font-weight: 800; color: white;
+            cursor: pointer; transition: 0.3s;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+        }
+        .btn-primary:active { transform: scale(0.96); box-shadow: 0 4px 10px rgba(139, 92, 246, 0.2); }
+        .btn-primary:disabled { opacity: 0.6; }
+
+        /* =========================================
+           بخش نتایج
+           ========================================= */
+        .stats-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md); padding: 16px;
+            text-align: center; transition: 0.3s;
+        }
+        .stat-card.prime { border-bottom: 2px solid var(--prime-color); }
+        .stat-card.crossed { border-bottom: 2px solid var(--crossed-color); }
+        .stat-card.neutral { border-bottom: 2px solid var(--accent-purple); }
+        .stat-val { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
+        .stat-card.prime .stat-val { color: var(--prime-color); }
+        .stat-card.crossed .stat-val { color: var(--crossed-color); }
+        .stat-lbl { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+
+        /* =========================================
+           تب‌ها
+           ========================================= */
+        .tab-container {
+            display: flex; background: rgba(0,0,0,0.4);
+            border-radius: var(--radius-sm); padding: 6px; margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1; padding: 12px; border: none; background: transparent;
+            color: var(--text-secondary); font-size: 14px; font-weight: 700;
+            border-radius: 10px; cursor: pointer; transition: 0.3s;
+            font-family: inherit;
+        }
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.1); color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        /* =========================================
+           جدول اعداد
+           ========================================= */
+        .number-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+            gap: 8px; direction: ltr; padding: 4px;
+        }
+        .num-cell {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; font-size: 14px; font-weight: 700;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .num-cell.prime {
+            background: var(--prime-bg); color: var(--prime-color);
+            border: 1.5px solid var(--prime-border);
+            box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.1);
+        }
+        .num-cell.crossed {
+            background: var(--crossed-bg); color: var(--crossed-color);
+            border: 1.5px solid transparent; opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        /* =========================================
+           لیست مراحل
+           ========================================= */
+        .stage-list { display: flex; flex-direction: column; gap: 10px; }
+        .stage-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm); padding: 14px;
+            position: relative; overflow: hidden;
+        }
+        .stage-item::before {
+            content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 4px;
+            background: var(--accent-purple);
+        }
+        .stage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .stage-title { font-weight: 800; color: var(--accent-purple); font-size: 14px; }
+        .stage-badge {
+            background: rgba(139, 92, 246, 0.2); color: #c4b5fd;
+            padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700;
+        }
+        .stage-desc { color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+
+        /* =========================================
+           انیمیشن‌ها
+           ========================================= */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            70% { transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .hidden { display: none !important; }
+        
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: var(--crossed-bg); color: var(--crossed-color);
+            border: 1px solid var(--crossed-color);
+            padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); z-index: 100;
+            animation: popIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- نورهای پس‌زمینه -->
+    <div class="ambient-bg">
+        <div class="glow-orb one"></div>
+        <div class="glow-orb two"></div>
+    </div>
+
+    <div class="app-container">
+        
+        <!-- هدر -->
+        <header class="app-header">
+            <div class="app-logo">🔢</div>
+            <h1>غربال سریع</h1>
+            <p>پیدا کردن اعداد اول با روش اراتستن</p>
+        </header>
+
+        <!-- فرم ورودی -->
+        <section class="glass-panel delay-1">
+            <div class="form-title">
+                <div class="form-title-icon">🎯</div>
+                <div>
+                    <h2>محدوده غربال</h2>
+                    <p>عدد شروع و پایان را وارد کنید</p>
+                </div>
+            </div>
+            
+            <div class="input-row">
+                <div class="input-field">
+                    <input type="number" id="inputStart" value="1">
+                    <label>از</label>
+                </div>
+                <div class="separator">تا</div>
+                <div class="input-field">
+                    <input type="number" id="inputEnd" value="100">
+                    <label>تا</label>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="btnRun">
+                <span>شروع غربال</span>
+                <span>⚡</span>
+            </button>
+        </section>
+
+        <!-- بخش نتایج -->
+        <section id="resultsSection" class="hidden">
+            
+            <!-- آمار -->
+            <div class="glass-panel delay-2" style="margin-bottom: 16px;">
+                <div class="stats-grid">
+                    <div class="stat-card prime">
+                        <div class="stat-val" id="valPrimes">0</div>
+                        <div class="stat-lbl">عدد اول</div>
+                    </div>
+                    <div class="stat-card crossed">
+                        <div class="stat-val" id="valCrossed">0</div>
+                        <div class="stat-lbl">خط خورده</div>
+                    </div>
+                    <div class="stat-card neutral">
+                        <div class="stat-val" id="valSqrt">0</div>
+                        <div class="stat-lbl">جذر تقریبی</div>
+                    </div>
+                    <div class="stat-card neutral">
+                        <div class="stat-val" id="valStages">0</div>
+                        <div class="stat-lbl">تعداد مراحل</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تب‌ها -->
+            <div class="tab-container">
+                <button class="tab-btn active" onclick="switchTab('table', this)">جدول اعداد</button>
+                <button class="tab-btn" onclick="switchTab('stages', this)">مراحل غربال</button>
+            </div>
+
+            <!-- محتوای جدول -->
+            <div id="tab-table" class="glass-panel delay-2">
+                <div class="number-grid" id="gridContainer"></div>
+            </div>
+
+            <!-- محتوای مراحل -->
+            <div id="tab-stages" class="glass-panel delay-2 hidden">
+                <div class="stage-list" id="stagesContainer"></div>
+            </div>
+
+        </section>
+    </div>
+
+    <script>
+        // ارتباط با تلگرام
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+
+        // المان‌ها
+        const inputStart = document.getElementById('inputStart');
+        const inputEnd = document.getElementById('inputEnd');
+        const btnRun = document.getElementById('btnRun');
+        const resultsSection = document.getElementById('resultsSection');
+        const gridContainer = document.getElementById('gridContainer');
+        const stagesContainer = document.getElementById('stagesContainer');
+
+        // الگوریتم غربال
+        function calculateSieve(start, end) {
+            if (start < 1) start = 1;
+            if (end < start) end = start;
+            
+            let numbers = [];
+            for (let i = start; i <= end; i++) numbers.push(i);
+            
+            let status = {};
+            numbers.forEach(n => status[n] = 'prime');
+            let deletedOrder = [];
+            let stages = [];
+            
+            if (start <= 1 && end >= 1) {
+                status[1] = 'crossed';
+                deletedOrder.push(1);
+            }
+            
+            let sqrtLimit = Math.floor(Math.sqrt(end));
+            let primesToUse = [];
+            
+            for (let i = 2; i <= sqrtLimit; i++) {
+                let isPrime = true;
+                for (let j = 2; j * j <= i; j++) {
+                    if (i % j === 0) { isPrime = false; break; }
+                }
+                if (isPrime) primesToUse.push(i);
+            }
+            
+            primesToUse.forEach((p, index) => {
+                let crossedNow = [];
+                for (let n of numbers) {
+                    if (n === p) continue;
+                    if (n % p === 0 && status[n] === 'prime') {
+                        status[n] = 'crossed';
+                        deletedOrder.push(n);
+                        crossedNow.push(n);
+                    }
+                }
+                stages.push({ step: index + 1, p: p, crossed: crossedNow });
+            });
+            
+            return { start, end, status, numbers, stages, sqrtLimit };
+        }
+
+        // اجرای غربال
+        btnRun.addEventListener('click', () => {
+            let s = parseInt(inputStart.value) || 1;
+            let e = parseInt(inputEnd.value) || 100;
+            
+            if (e > 10000) {
+                showToast('حداکثر مجاز ۱۰,۰۰۰ عدد است!');
+                return;
+            }
+            if (s < 1) s = 1;
+            if (e < s) e = s;
+
+            btnRun.innerHTML = '<span>در حال محاسبه...</span><span>⏳</span>';
+            btnRun.disabled = true;
+
+            setTimeout(() => {
+                const result = calculateSieve(s, e);
+                renderResults(result);
+                btnRun.innerHTML = '<span>شروع غربال</span><span>⚡</span>';
+                btnRun.disabled = false;
+            }, 50);
+        });
+
+        // نمایش نتایج
+        function renderResults(data) {
+            resultsSection.classList.remove('hidden');
+            
+            let primeCount = 0;
+            let crossedCount = 0;
+            data.numbers.forEach(n => {
+                if (data.status[n] === 'prime') primeCount++;
+                else crossedCount++;
+            });
+
+            animateValue('valPrimes', primeCount);
+            animateValue('valCrossed', crossedCount);
+            animateValue('valSqrt', data.sqrtLimit);
+            animateValue('valStages', data.stages.length);
+
+            // ساخت جدول
+            gridContainer.innerHTML = '';
+            data.numbers.forEach((n, i) => {
+                const cell = document.createElement('div');
+                cell.className = `num-cell ${data.status[n]}`;
+                cell.textContent = n;
+                cell.style.animation = `popIn 0.4s ${(i % 30) * 0.01}s cubic-bezier(0.34, 1.56, 0.64, 1) both`;
+                gridContainer.appendChild(cell);
+            });
+
+            // ساخت مراحل
+            stagesContainer.innerHTML = '';
+            if (data.start <= 1 && data.end >= 1) {
+                stagesContainer.innerHTML += `
+                    <div class="stage-item">
+                        <div class="stage-header">
+                            <span class="stage-title">مرحله ۰: خط زدن ۱</span>
+                            <span class="stage-badge">۱ عدد</span>
+                        </div>
+                        <div class="stage-desc">عدد ۱ نه اول است نه مرکب، بنابراین حذف شد.</div>
+                    </div>
+                `;
+            }
+
+            data.stages.forEach(stage => {
+                if (stage.crossed.length === 0) return;
+                let list = stage.crossed.slice(0, 15).join('، ');
+                if (stage.crossed.length > 15) list += ' ...';
+                
+                stagesContainer.innerHTML += `
+                    <div class="stage-item">
+                        <div class="stage-header">
+                            <span class="stage-title">مرحله ${stage.step}: مضرب‌های ${stage.p}</span>
+                            <span class="stage-badge">${stage.crossed.length} عدد</span>
+                        </div>
+                        <div class="stage-desc">${list}</div>
+                    </div>
+                `;
+            });
+
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // انیمیشن اعداد
+        function animateValue(id, end) {
+            const obj = document.getElementById(id);
+            let start = 0;
+            const duration = 1000;
+            let startTime = null;
+            
+            const step = (timestamp) => {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+                const current = Math.floor(progress * (end - start) + start);
+                obj.innerHTML = current.toLocaleString('fa-IR');
+                if (progress < 1) window.requestAnimationFrame(step);
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // تغییر تب
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            if (tabName === 'table') {
+                document.getElementById('tab-table').classList.remove('hidden');
+                document.getElementById('tab-stages').classList.add('hidden');
+            } else {
+                document.getElementById('tab-table').classList.add('hidden');
+                document.getElementById('tab-stages').classList.remove('hidden');
+            }
+        }
+
+        // پیام خطا
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
