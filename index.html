@@ -6,564 +6,410 @@
     <title>RX Sieve | غربال سریع</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
     <style>
         /* =========================================
-           متغیرهای رنگی و تنظیمات پایه
+           طراحی پایه و متغیرها
            ========================================= */
         :root {
-            --bg-base: #050505;
-            --bg-surface: #121212;
-            --bg-glass: rgba(25, 25, 30, 0.6);
-            --border-glass: rgba(255, 255, 255, 0.08);
+            --bg-base: #08080a;
+            --bg-panel: rgba(24, 24, 27, 0.7);
+            --bg-input: rgba(0, 0, 0, 0.5);
             
-            --text-primary: #ffffff;
-            --text-secondary: #9ca3af;
-            --text-muted: #6b7280;
+            --text-main: #f4f4f5;
+            --text-mute: #a1a1aa;
             
-            --accent-purple: #8b5cf6;
-            --accent-blue: #3b82f6;
-            --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
+            --purple: #8b5cf6;
+            --blue: #3b82f6;
+            --gradient: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%);
             
-            --prime-color: #10b981;
+            --prime: #10b981;
             --prime-bg: rgba(16, 185, 129, 0.15);
-            --prime-border: rgba(16, 185, 129, 0.4);
             
-            --crossed-color: #ef4444;
-            --crossed-bg: rgba(239, 68, 68, 0.1);
+            --cross: #ef4444;
+            --cross-bg: rgba(239, 68, 68, 0.1);
             
-            --radius-sm: 12px;
-            --radius-md: 20px;
-            --radius-lg: 28px;
-            
-            --shadow-glow: 0 0 40px rgba(139, 92, 246, 0.2);
-            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.5);
+            --border: rgba(255, 255, 255, 0.08);
+            --radius: 24px;
         }
 
-        * { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0; 
-            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif; 
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: var(--bg-base);
-            color: var(--text-primary);
-            min-height: 100vh;
-            position: relative;
-            overflow-x: hidden;
-            padding-bottom: 40px;
-        }
-
-        /* =========================================
-           افکت‌های نورانی پس‌زمینه (Ambient Light)
-           ========================================= */
-        .ambient-bg {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1; overflow: hidden; pointer-events: none;
-        }
-        .glow-orb {
-            position: absolute; border-radius: 50%; filter: blur(100px);
-            opacity: 0.4; animation: drift 15s infinite alternate ease-in-out;
-        }
-        .glow-orb.one {
-            width: 300px; height: 300px; background: var(--accent-purple);
-            top: -10%; left: -10%;
-        }
-        .glow-orb.two {
-            width: 250px; height: 250px; background: var(--accent-blue);
-            bottom: 20%; right: -20%; animation-delay: -5s;
-        }
-        @keyframes drift {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(30px, 50px) scale(1.1); }
-        }
-
-        /* =========================================
-           کانتینر اصلی
-           ========================================= */
-        .app-container {
-            max-width: 600px; margin: 0 auto; padding: 20px 16px;
-            display: flex; flex-direction: column; gap: 20px;
-        }
-
-        /* =========================================
-           هدر اپلیکیشن
-           ========================================= */
-        .app-header {
-            text-align: center; padding: 20px 0; animation: fadeDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .app-logo {
-            width: 100px; height: 100px; margin: 0 auto 16px;
-            background: var(--accent-gradient);
-            border-radius: 30px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 50px;
-            box-shadow: var(--shadow-glow);
-            position: relative;
-        }
-        .app-logo::after {
-            content: ''; position: absolute; inset: -2px;
-            background: var(--accent-gradient); border-radius: 32px;
-            z-index: -1; filter: blur(15px); opacity: 0.5;
-        }
-        .app-header h1 {
-            font-size: 36px; font-weight: 900; letter-spacing: -1.5px;
-            background: linear-gradient(180deg, #fff 0%, #a1a1aa 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            margin-bottom: 4px;
-        }
-        .app-header p { color: var(--text-secondary); font-size: 15px; font-weight: 500; }
-
-        /* =========================================
-           کارت‌های شیشه‌ای (Glassmorphism)
-           ========================================= */
-        .glass-panel {
-            background: var(--bg-glass);
-            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-lg);
-            padding: 24px;
-            box-shadow: var(--shadow-card);
-            position: relative; overflow: hidden;
-            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-        }
-        .glass-panel::before {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
-        }
-        .delay-1 { animation-delay: 0.1s; }
-        .delay-2 { animation-delay: 0.2s; }
-
-        /* =========================================
-           فرم ورودی
-           ========================================= */
-        .form-title { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
-        .form-title-icon {
-            width: 36px; height: 36px; border-radius: 12px;
-            background: rgba(139, 92, 246, 0.15); color: var(--accent-purple);
-            display: flex; align-items: center; justify-content: center; font-size: 18px;
-        }
-        .form-title h2 { font-size: 18px; font-weight: 700; }
-        .form-title p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
-
-        .input-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-        .input-field { flex: 1; position: relative; }
-        .input-field label {
-            position: absolute; top: -10px; right: 14px;
-            background: #1a1a1f; color: var(--text-secondary);
-            font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
-            transition: 0.3s;
-        }
-        .input-field input {
-            width: 100%; background: rgba(0, 0, 0, 0.3);
-            border: 1.5px solid var(--border-glass);
-            border-radius: var(--radius-sm);
-            padding: 16px; color: white; font-size: 20px; font-weight: 800;
-            text-align: center; outline: none; transition: 0.3s;
-        }
-        .input-field input:focus {
-            border-color: var(--accent-purple);
-            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
-        }
-        .input-field input:focus + label { color: var(--accent-purple); }
-        .separator { color: var(--text-muted); font-weight: 700; font-size: 14px; }
-
-        .btn-primary {
-            width: 100%; background: var(--accent-gradient);
-            border: none; border-radius: var(--radius-sm);
-            padding: 16px; font-size: 16px; font-weight: 800; color: white;
-            cursor: pointer; transition: 0.3s;
-            display: flex; justify-content: center; align-items: center; gap: 8px;
-            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
-        }
-        .btn-primary:active { transform: scale(0.96); box-shadow: 0 4px 10px rgba(139, 92, 246, 0.2); }
-        .btn-primary:disabled { opacity: 0.6; }
-
-        /* =========================================
-           بخش نتایج
-           ========================================= */
-        .stats-grid {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
-        }
-        .stat-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-md); padding: 16px;
-            text-align: center; transition: 0.3s;
-        }
-        .stat-card.prime { border-bottom: 2px solid var(--prime-color); }
-        .stat-card.crossed { border-bottom: 2px solid var(--crossed-color); }
-        .stat-card.neutral { border-bottom: 2px solid var(--accent-purple); }
-        .stat-val { font-size: 28px; font-weight: 900; margin-bottom: 4px; }
-        .stat-card.prime .stat-val { color: var(--prime-color); }
-        .stat-card.crossed .stat-val { color: var(--crossed-color); }
-        .stat-lbl { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
-
-        /* =========================================
-           تب‌ها
-           ========================================= */
-        .tab-container {
-            display: flex; background: rgba(0,0,0,0.4);
-            border-radius: var(--radius-sm); padding: 6px; margin-bottom: 20px;
-        }
-        .tab-btn {
-            flex: 1; padding: 12px; border: none; background: transparent;
-            color: var(--text-secondary); font-size: 14px; font-weight: 700;
-            border-radius: 10px; cursor: pointer; transition: 0.3s;
-            font-family: inherit;
-        }
-        .tab-btn.active {
-            background: rgba(255, 255, 255, 0.1); color: white;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
-
-        /* =========================================
-           جدول اعداد
-           ========================================= */
-        .number-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-            gap: 8px; direction: ltr; padding: 4px;
-        }
-        .num-cell {
-            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
-            border-radius: 50%; font-size: 14px; font-weight: 700;
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .num-cell.prime {
-            background: var(--prime-bg); color: var(--prime-color);
-            border: 1.5px solid var(--prime-border);
-            box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.1);
-        }
-        .num-cell.crossed {
-            background: var(--crossed-bg); color: var(--crossed-color);
-            border: 1.5px solid transparent; opacity: 0.6;
-            text-decoration: line-through;
-        }
-
-        /* =========================================
-           لیست مراحل
-           ========================================= */
-        .stage-list { display: flex; flex-direction: column; gap: 10px; }
-        .stage-item {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-sm); padding: 14px;
-            position: relative; overflow: hidden;
-        }
-        .stage-item::before {
-            content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 4px;
-            background: var(--accent-purple);
-        }
-        .stage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .stage-title { font-weight: 800; color: var(--accent-purple); font-size: 14px; }
-        .stage-badge {
-            background: rgba(139, 92, 246, 0.2); color: #c4b5fd;
-            padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700;
-        }
-        .stage-desc { color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
-
-        /* =========================================
-           انیمیشن‌ها
-           ========================================= */
-        @keyframes fadeDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.5); }
-            70% { transform: scale(1.1); }
-            100% { opacity: 1; transform: scale(1); }
-        }
-
-        .hidden { display: none !important; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; -webkit-tap-highlight-color: transparent; }
         
-        .toast {
-            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-            background: var(--crossed-bg); color: var(--crossed-color);
-            border: 1px solid var(--crossed-color);
-            padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: bold;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5); z-index: 100;
-            animation: popIn 0.3s ease;
+        body {
+            background-color: var(--bg-base); color: var(--text-main);
+            min-height: 100vh; padding-bottom: 90px; overflow-x: hidden;
         }
+
+        /* نورهای پس‌زمینه */
+        .bg-glow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; animation: float 10s infinite alternate; }
+        .orb-1 { width: 250px; height: 250px; background: var(--purple); top: -5%; left: -10%; }
+        .orb-2 { width: 200px; height: 200px; background: var(--blue); bottom: 10%; right: -10%; animation-delay: -5s; }
+        @keyframes float { 0% { transform: translate(0, 0); } 100% { transform: translate(30px, 40px) scale(1.1); } }
+
+        /* کانتینر اصلی */
+        .app-wrap { max-width: 600px; margin: 0 auto; padding: 20px 16px; }
+
+        /* هدر */
+        .header { text-align: center; margin-bottom: 24px; animation: fadeDown 0.6s ease; }
+        .logo { width: 80px; height: 80px; margin: 0 auto 12px; background: var(--gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 0 30px rgba(139, 92, 246, 0.4); border: 2px solid rgba(255,255,255,0.1); }
+        .header h1 { font-size: 26px; font-weight: 900; background: linear-gradient(to bottom, #fff, #a1a1aa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header p { color: var(--text-mute); font-size: 13px; }
+
+        /* کارت شیشه‌ای */
+        .glass { background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 16px; }
+        
+        /* تب‌ها (Pages) */
+        .page { display: none; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+
+        /* فرم ورودی */
+        .input-row { display: flex; gap: 12px; margin-bottom: 16px; }
+        .inp-box { flex: 1; position: relative; }
+        .inp-box label { position: absolute; top: -10px; right: 12px; background: #18181b; color: var(--text-mute); font-size: 11px; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--border); }
+        .inp-box input { width: 100%; padding: 16px; background: var(--bg-input); border: 1.5px solid var(--border); border-radius: 16px; color: white; font-size: 18px; font-weight: 800; text-align: center; outline: none; }
+        .inp-box input:focus { border-color: var(--purple); }
+        
+        .btn-main { width: 100%; padding: 16px; background: var(--gradient); border: none; border-radius: 16px; color: white; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(139, 92, 246, 0.3); transition: 0.2s; }
+        .btn-main:active { transform: scale(0.97); }
+
+        /* آمار */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .stat-box { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
+        .stat-val { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+        .stat-lbl { font-size: 12px; color: var(--text-mute); font-weight: 600; }
+        
+        .stat-box.p .stat-val { color: var(--prime); }
+        .stat-box.c .stat-val { color: var(--cross); }
+        .stat-box.n .stat-val { color: var(--purple); }
+
+        /* جدول اعداد */
+        .num-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(45px, 1fr)); gap: 8px; direction: ltr; }
+        .cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 14px; font-weight: 800; border: 1.5px solid transparent; animation: pop 0.4s backwards; }
+        .cell.prime { background: var(--prime-bg); color: var(--prime); border-color: rgba(16,185,129,0.3); }
+        .cell.crossed { background: var(--cross-bg); color: var(--cross); text-decoration: line-through; opacity: 0.6; }
+
+        /* مراحل */
+        .stage-card { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 10px; border-right: 4px solid var(--purple); }
+        .stage-title { font-weight: 800; color: var(--purple); font-size: 14px; display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .stage-desc { color: var(--text-mute); font-size: 13px; line-height: 1.6; }
+        .pill { background: rgba(139,92,246,0.2); color: #c4b5fd; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+
+        /* جستجو */
+        .search-res { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-top: 16px; display: none; }
+        .search-res.active { display: block; animation: fadeIn 0.3s; }
+        .s-title { font-weight: 800; font-size: 16px; margin-bottom: 12px; color: var(--purple); }
+        .s-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+        .s-row:last-child { border: none; }
+        .s-row span:last-child { font-weight: 800; }
+
+        /* منوی پایین (Bottom Nav) */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(15, 15, 18, 0.9); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 100; }
+        .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; color: var(--text-mute); font-size: 11px; font-weight: 700; font-family: inherit; transition: 0.3s; cursor: pointer; }
+        .nav-btn .icon { font-size: 20px; transition: 0.3s; }
+        .nav-btn.active { color: var(--purple); }
+        .nav-btn.active .icon { transform: translateY(-4px); filter: drop-shadow(0 0 10px var(--purple)); }
+
+        /* انیمیشن‌ها */
+        @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
-    <!-- نورهای پس‌زمینه -->
-    <div class="ambient-bg">
-        <div class="glow-orb one"></div>
-        <div class="glow-orb two"></div>
+    <div class="bg-glow">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
     </div>
 
-    <div class="app-container">
-        
+    <div class="app-wrap">
         <!-- هدر -->
-        <header class="app-header">
-            <div class="app-logo">🔢</div>
+        <header class="header">
+            <div class="logo">🔢</div>
             <h1>غربال سریع</h1>
-            <p>پیدا کردن اعداد اول با روش اراتستن</p>
+            <p>نسخه حرفه‌ای RX Sieve</p>
         </header>
 
-        <!-- فرم ورودی -->
-        <section class="glass-panel delay-1">
-            <div class="form-title">
-                <div class="form-title-icon">🎯</div>
-                <div>
-                    <h2>محدوده غربال</h2>
-                    <p>عدد شروع و پایان را وارد کنید</p>
+        <!-- ================= صفحه ۱: خانه ================= -->
+        <div id="page-home" class="page active">
+            <div class="glass">
+                <h2 style="margin-bottom: 16px; font-size: 18px;">شروع غربال جدید</h2>
+                <div class="input-row">
+                    <div class="inp-box">
+                        <input type="number" id="inpStart" value="1">
+                        <label>از</label>
+                    </div>
+                    <div class="inp-box">
+                        <input type="number" id="inpEnd" value="100">
+                        <label>تا</label>
+                    </div>
                 </div>
+                <button class="btn-main" id="btnRun">اجرای غربال ⚡</button>
             </div>
             
-            <div class="input-row">
-                <div class="input-field">
-                    <input type="number" id="inputStart" value="1">
-                    <label>از</label>
+            <div class="glass" id="recentCard" style="display: none;">
+                <h2 style="margin-bottom: 16px; font-size: 18px;">آخرین غربال شما</h2>
+                <div class="stats-grid" id="recentStats"></div>
+            </div>
+
+            <div class="glass">
+                <h2 style="margin-bottom: 10px; font-size: 18px;">📚 درباره روش غربال</h2>
+                <p style="color: var(--text-mute); font-size: 13px; line-height: 1.8; margin-bottom: 12px;">
+                    روش غربال اراتستن یک روش ساده برای پیدا کردن اعداد اول است. در این روش، ابتدا عدد ۱ خط می‌خورد. سپس به ترتیب سراغ اعداد اول (۲، ۳، ۵، ۷ و...) می‌رویم و تمام مضرب‌های آن‌ها را در محدوده خط می‌زنیم. اعدادی که باقی می‌مانند، اعداد اول هستند.
+                </p>
+                <h2 style="margin-bottom: 10px; font-size: 18px;">ℹ️ درباره ما</h2>
+                <p style="color: var(--text-mute); font-size: 13px; line-height: 1.8;">
+                    پروژه RX Sieve<br>
+                    سازنده: حسام فیضی<br>
+                    نسخه: 1.0.0
+                </p>
+            </div>
+        </div>
+
+        <!-- ================= صفحه ۲: جدول ================= -->
+        <div id="page-table" class="page">
+            <div class="glass">
+                <div class="stats-grid" id="tableStats" style="margin-bottom: 20px;"></div>
+                <div class="num-grid" id="numGrid"></div>
+            </div>
+        </div>
+
+        <!-- ================= صفحه ۳: مراحل ================= -->
+        <div id="page-stages" class="page">
+            <div class="glass">
+                <h2 style="margin-bottom: 16px; font-size: 18px;">مراحل غربال</h2>
+                <div id="stagesList"></div>
+            </div>
+        </div>
+
+        <!-- ================= صفحه ۴: جستجو ================= -->
+        <div id="page-search" class="page">
+            <div class="glass">
+                <h2 style="margin-bottom: 16px; font-size: 18px;">بررسی یک عدد</h2>
+                <p style="color: var(--text-mute); font-size: 13px; margin-bottom: 12px;">عدد مورد نظر خود را وارد کنید تا بررسی شود.</p>
+                <div class="inp-box" style="margin-bottom: 16px;">
+                    <input type="number" id="inpSearch" placeholder="مثلاً 21">
                 </div>
-                <div class="separator">تا</div>
-                <div class="input-field">
-                    <input type="number" id="inputEnd" value="100">
-                    <label>تا</label>
-                </div>
+                <button class="btn-main" id="btnSearch">بررسی عدد 🔍</button>
+                
+                <div class="search-res" id="searchResult"></div>
             </div>
+        </div>
 
-            <button class="btn-primary" id="btnRun">
-                <span>شروع غربال</span>
-                <span>⚡</span>
-            </button>
-        </section>
+    </div>
 
-        <!-- بخش نتایج -->
-        <section id="resultsSection" class="hidden">
-            
-            <!-- آمار -->
-            <div class="glass-panel delay-2" style="margin-bottom: 16px;">
-                <div class="stats-grid">
-                    <div class="stat-card prime">
-                        <div class="stat-val" id="valPrimes">0</div>
-                        <div class="stat-lbl">عدد اول</div>
-                    </div>
-                    <div class="stat-card crossed">
-                        <div class="stat-val" id="valCrossed">0</div>
-                        <div class="stat-lbl">خط خورده</div>
-                    </div>
-                    <div class="stat-card neutral">
-                        <div class="stat-val" id="valSqrt">0</div>
-                        <div class="stat-lbl">جذر تقریبی</div>
-                    </div>
-                    <div class="stat-card neutral">
-                        <div class="stat-val" id="valStages">0</div>
-                        <div class="stat-lbl">تعداد مراحل</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- تب‌ها -->
-            <div class="tab-container">
-                <button class="tab-btn active" onclick="switchTab('table', this)">جدول اعداد</button>
-                <button class="tab-btn" onclick="switchTab('stages', this)">مراحل غربال</button>
-            </div>
-
-            <!-- محتوای جدول -->
-            <div id="tab-table" class="glass-panel delay-2">
-                <div class="number-grid" id="gridContainer"></div>
-            </div>
-
-            <!-- محتوای مراحل -->
-            <div id="tab-stages" class="glass-panel delay-2 hidden">
-                <div class="stage-list" id="stagesContainer"></div>
-            </div>
-
-        </section>
+    <!-- منوی پایین -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" onclick="switchPage('home', this)">
+            <span class="icon">🏠</span> خانه
+        </button>
+        <button class="nav-btn" onclick="switchPage('table', this)">
+            <span class="icon">🔢</span> جدول
+        </button>
+        <button class="nav-btn" onclick="switchPage('stages', this)">
+            <span class="icon">📋</span> مراحل
+        </button>
+        <button class="nav-btn" onclick="switchPage('search', this)">
+            <span class="icon">🔍</span> جستجو
+        </button>
     </div>
 
     <script>
-        // ارتباط با تلگرام
+        // تنظیمات تلگرام
         const tg = window.Telegram.WebApp;
         tg.expand();
-        tg.enableClosingConfirmation();
 
-        // المان‌ها
-        const inputStart = document.getElementById('inputStart');
-        const inputEnd = document.getElementById('inputEnd');
-        const btnRun = document.getElementById('btnRun');
-        const resultsSection = document.getElementById('resultsSection');
-        const gridContainer = document.getElementById('gridContainer');
-        const stagesContainer = document.getElementById('stagesContainer');
+        // متغیرهای سراسری
+        let currentData = null;
 
-        // الگوریتم غربال
-        function calculateSieve(start, end) {
+        // =========================================
+        // الگوریتم غربال (توسعه‌یافته با برخوردها)
+        // =========================================
+        function runSieveAlgorithm(start, end) {
             if (start < 1) start = 1;
             if (end < start) end = start;
             
-            let numbers = [];
-            for (let i = start; i <= end; i++) numbers.push(i);
+            let nums = [];
+            for (let i = start; i <= end; i++) nums.push(i);
             
-            let status = {};
-            numbers.forEach(n => status[n] = 'prime');
+            let state = {};
+            let hits = {}; // تعداد برخوردها
+            nums.forEach(n => { state[n] = 'prime'; hits[n] = 0; });
+            
             let deletedOrder = [];
             let stages = [];
             
+            // مرحله ۰: خط زدن ۱
             if (start <= 1 && end >= 1) {
-                status[1] = 'crossed';
+                state[1] = 'crossed';
                 deletedOrder.push(1);
             }
             
-            let sqrtLimit = Math.floor(Math.sqrt(end));
-            let primesToUse = [];
-            
-            for (let i = 2; i <= sqrtLimit; i++) {
-                let isPrime = true;
-                for (let j = 2; j * j <= i; j++) {
-                    if (i % j === 0) { isPrime = false; break; }
-                }
-                if (isPrime) primesToUse.push(i);
+            let limit = Math.floor(Math.sqrt(end));
+            let validPrimes = [];
+            for (let i = 2; i <= limit; i++) {
+                let isP = true;
+                for (let j = 2; j * j <= i; j++) { if (i % j === 0) { isP = false; break; } }
+                if (isP) validPrimes.push(i);
             }
             
-            primesToUse.forEach((p, index) => {
+            validPrimes.forEach((p, idx) => {
                 let crossedNow = [];
-                for (let n of numbers) {
+                for (let n of nums) {
                     if (n === p) continue;
-                    if (n % p === 0 && status[n] === 'prime') {
-                        status[n] = 'crossed';
-                        deletedOrder.push(n);
-                        crossedNow.push(n);
+                    if (n % p === 0) {
+                        hits[n]++; // ثبت برخورد
+                        if (state[n] === 'prime') {
+                            state[n] = 'crossed';
+                            deletedOrder.push(n);
+                            crossedNow.push(n);
+                        }
                     }
                 }
-                stages.push({ step: index + 1, p: p, crossed: crossedNow });
+                stages.push({ stepNumber: idx + 1, basePrime: p, crossedItems: crossedNow });
             });
             
-            return { start, end, status, numbers, stages, sqrtLimit };
+            return { start, end, state, nums, stages, limit, deletedOrder, hits };
         }
 
-        // اجرای غربال
-        btnRun.addEventListener('click', () => {
-            let s = parseInt(inputStart.value) || 1;
-            let e = parseInt(inputEnd.value) || 100;
+        // =========================================
+        // رویدادهای کلیک
+        // =========================================
+        document.getElementById('btnRun').addEventListener('click', () => {
+            let s = parseInt(document.getElementById('inpStart').value) || 1;
+            let e = parseInt(document.getElementById('inpEnd').value) || 100;
             
-            if (e > 10000) {
-                showToast('حداکثر مجاز ۱۰,۰۰۰ عدد است!');
-                return;
-            }
             if (s < 1) s = 1;
             if (e < s) e = s;
+            if (e > 5000) { tg.showAlert('حداکثر ۵۰۰۰ عدد مجاز است!'); return; }
 
-            btnRun.innerHTML = '<span>در حال محاسبه...</span><span>⏳</span>';
-            btnRun.disabled = true;
-
-            setTimeout(() => {
-                const result = calculateSieve(s, e);
-                renderResults(result);
-                btnRun.innerHTML = '<span>شروع غربال</span><span>⚡</span>';
-                btnRun.disabled = false;
-            }, 50);
+            currentData = runSieveAlgorithm(s, e);
+            renderUI(currentData);
+            saveRecent(currentData);
+            
+            // رفتن به تب جدول
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-table').classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.nav-btn')[1].classList.add('active');
         });
 
-        // نمایش نتایج
-        function renderResults(data) {
-            resultsSection.classList.remove('hidden');
-            
-            let primeCount = 0;
-            let crossedCount = 0;
-            data.numbers.forEach(n => {
-                if (data.status[n] === 'prime') primeCount++;
-                else crossedCount++;
-            });
+        document.getElementById('btnSearch').addEventListener('click', () => {
+            if (!currentData) {
+                tg.showAlert('ابتدا یک غربال اجرا کنید!');
+                return;
+            }
+            let target = parseInt(document.getElementById('inpSearch').value);
+            if (!target) { tg.showAlert('لطفاً یک عدد وارد کنید.'); return; }
 
-            animateValue('valPrimes', primeCount);
-            animateValue('valCrossed', crossedCount);
-            animateValue('valSqrt', data.sqrtLimit);
-            animateValue('valStages', data.stages.length);
+            let resBox = document.getElementById('searchResult');
+            resBox.classList.add('active');
 
-            // ساخت جدول
-            gridContainer.innerHTML = '';
-            data.numbers.forEach((n, i) => {
-                const cell = document.createElement('div');
-                cell.className = `num-cell ${data.status[n]}`;
-                cell.textContent = n;
-                cell.style.animation = `popIn 0.4s ${(i % 30) * 0.01}s cubic-bezier(0.34, 1.56, 0.64, 1) both`;
-                gridContainer.appendChild(cell);
-            });
-
-            // ساخت مراحل
-            stagesContainer.innerHTML = '';
-            if (data.start <= 1 && data.end >= 1) {
-                stagesContainer.innerHTML += `
-                    <div class="stage-item">
-                        <div class="stage-header">
-                            <span class="stage-title">مرحله ۰: خط زدن ۱</span>
-                            <span class="stage-badge">۱ عدد</span>
-                        </div>
-                        <div class="stage-desc">عدد ۱ نه اول است نه مرکب، بنابراین حذف شد.</div>
-                    </div>
-                `;
+            if (target < currentData.start || target > currentData.end) {
+                resBox.innerHTML = `<div class="s-title" style="color:var(--cross)">⚠️ خارج از محدوده</div><div class="s-row">عدد ${target} در محدوده ${currentData.start} تا ${currentData.end} نیست.</div>`;
+                return;
             }
 
-            data.stages.forEach(stage => {
-                if (stage.crossed.length === 0) return;
-                let list = stage.crossed.slice(0, 15).join('، ');
-                if (stage.crossed.length > 15) list += ' ...';
-                
-                stagesContainer.innerHTML += `
-                    <div class="stage-item">
-                        <div class="stage-header">
-                            <span class="stage-title">مرحله ${stage.step}: مضرب‌های ${stage.p}</span>
-                            <span class="stage-badge">${stage.crossed.length} عدد</span>
-                        </div>
-                        <div class="stage-desc">${list}</div>
-                    </div>
-                `;
-            });
-
-            setTimeout(() => {
-                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 100);
-        }
-
-        // انیمیشن اعداد
-        function animateValue(id, end) {
-            const obj = document.getElementById(id);
-            let start = 0;
-            const duration = 1000;
-            let startTime = null;
+            let isPrime = currentData.state[target] === 'prime';
+            let hitCount = currentData.hits[target] || 0;
+            let deletedBy = '—';
             
-            const step = (timestamp) => {
-                if (!startTime) startTime = timestamp;
-                const progress = Math.min((timestamp - startTime) / duration, 1);
-                const current = Math.floor(progress * (end - start) + start);
-                obj.innerHTML = current.toLocaleString('fa-IR');
-                if (progress < 1) window.requestAnimationFrame(step);
-            };
-            window.requestAnimationFrame(step);
-        }
+            // پیدا کردن با چه عددی خط خورده
+            if (!isPrime && target !== 1) {
+                for (let p = 2; p <= currentData.limit; p++) {
+                    if (target % p === 0) { deletedBy = p; break; }
+                }
+            }
 
-        // تغییر تب
-        function switchTab(tabName, btn) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            
-            if (tabName === 'table') {
-                document.getElementById('tab-table').classList.remove('hidden');
-                document.getElementById('tab-stages').classList.add('hidden');
+            if (target === 1) {
+                resBox.innerHTML = `<div class="s-title" style="color:var(--cross)">عدد ۱</div><div class="s-row"><span>وضعیت:</span> <span style="color:var(--cross)">خط خورده (نه اول، نه مرکب)</span></div>`;
+            } else if (isPrime) {
+                resBox.innerHTML = `<div class="s-title" style="color:var(--prime)">✅ عدد اول</div><div class="s-row"><span>عدد:</span> <span>${target}</span></div><div class="s-row"><span>وضعیت:</span> <span style="color:var(--prime)">اول</span></div>`;
             } else {
-                document.getElementById('tab-table').classList.add('hidden');
-                document.getElementById('tab-stages').classList.remove('hidden');
+                resBox.innerHTML = `
+                    <div class="s-title" style="color:var(--cross)">❌ عدد مرکب</div>
+                    <div class="s-row"><span>عدد:</span> <span>${target}</span></div>
+                    <div class="s-row"><span>با مضرب:</span> <span>${deletedBy}</span></div>
+                    <div class="s-row"><span>تعداد برخورد:</span> <span>${hitCount} بار</span></div>
+                `;
             }
+        });
+
+        // =========================================
+        // توابع رندر
+        // =========================================
+        function renderUI(data) {
+            let pCount = 0, cCount = 0;
+            data.nums.forEach(n => { if (data.state[n] === 'prime') pCount++; else cCount++; });
+
+            // آمار جدول
+            document.getElementById('tableStats').innerHTML = `
+                <div class="stat-box p"><div class="stat-val">${pCount.toLocaleString('fa-IR')}</div><div class="stat-lbl">اول</div></div>
+                <div class="stat-box c"><div class="stat-val">${cCount.toLocaleString('fa-IR')}</div><div class="stat-lbl">خط‌خورده</div></div>
+                <div class="stat-box n"><div class="stat-val">${data.limit.toLocaleString('fa-IR')}</div><div class="stat-lbl">جذر</div></div>
+                <div class="stat-box n"><div class="stat-val">${data.deletedOrder[0] || '—'}</div><div class="stat-lbl">اولین خط‌خورده</div></div>
+            `;
+
+            // جدول اعداد
+            let grid = document.getElementById('numGrid');
+            grid.innerHTML = '';
+            data.nums.forEach((n, i) => {
+                let el = document.createElement('div');
+                el.className = `cell ${data.state[n]}`;
+                el.textContent = n;
+                el.style.animationDelay = `${(i % 20) * 0.02}s`;
+                grid.appendChild(el);
+            });
+
+            // مراحل
+            let stgList = document.getElementById('stagesList');
+            stgList.innerHTML = '';
+            if (data.start <= 1 && data.end >= 1) {
+                stgList.innerHTML += `<div class="stage-card"><div class="stage-title"><span>مرحله ۰: خط زدن ۱</span><span class="pill">۱ عدد</span></div><div class="stage-desc">عدد ۱ حذف شد.</div></div>`;
+            }
+            data.stages.forEach(stg => {
+                if (stg.crossedItems.length === 0) return;
+                let preview = stg.crossedItems.slice(0, 10).join('، ') + (stg.crossedItems.length > 10 ? ' ...' : '');
+                stgList.innerHTML += `<div class="stage-card"><div class="stage-title"><span>مرحله ${stg.stepNumber}: مضرب ${stg.basePrime}</span><span class="pill">${stg.crossedItems.length} عدد</span></div><div class="stage-desc">${preview}</div></div>`;
+            });
         }
 
-        // پیام خطا
-        function showToast(msg) {
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            toast.textContent = msg;
-            document.body.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
+        function saveRecent(data) {
+            let pCount = data.nums.filter(n => data.state[n] === 'prime').length;
+            let recent = { start: data.start, end: data.end, primes: pCount };
+            localStorage.setItem('lastSieve', JSON.stringify(recent));
+            
+            document.getElementById('recentCard').style.display = 'block';
+            document.getElementById('recentStats').innerHTML = `
+                <div class="stat-box p"><div class="stat-val">${recent.primes}</div><div class="stat-lbl">عدد اول</div></div>
+                <div class="stat-box n"><div class="stat-val" style="font-size:16px">${recent.start} تا ${recent.end}</div><div class="stat-lbl">محدوده</div></div>
+            `;
         }
+
+        // تغییر صفحه
+        function switchPage(pageId, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + pageId).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // بارگذاری آخرین غربال
+        window.onload = () => {
+            let saved = localStorage.getItem('lastSieve');
+            if (saved) {
+                let r = JSON.parse(saved);
+                document.getElementById('recentCard').style.display = 'block';
+                document.getElementById('recentStats').innerHTML = `
+                    <div class="stat-box p"><div class="stat-val">${r.primes}</div><div class="stat-lbl">عدد اول</div></div>
+                    <div class="stat-box n"><div class="stat-val" style="font-size:16px">${r.start} تا ${r.end}</div><div class="stat-lbl">محدوده</div></div>
+                `;
+            }
+        };
     </script>
 </body>
 </html>
